@@ -3,11 +3,12 @@ import { MdFavorite } from "react-icons/md";
 import { useContext } from "react";
 import { wishListContext } from "../../context/WishListContext";
 import { IoBagAdd } from "react-icons/io5";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { formatPrice } from "../../utils/price";
 
 function Wishlist() {
   const navigate=useNavigate()
-  const{proFavourite,RemoveFromCompare}=useContext(wishListContext)
+  const{proFavourite,RemoveFromWishlist}=useContext(wishListContext)
   
   return (
     <div className="Wishlist">
@@ -32,13 +33,13 @@ function Wishlist() {
                 />
                 <MdFavorite
                   className="love"
-                  onClick={() => RemoveFromCompare(e?.title)}
+                  onClick={() => RemoveFromWishlist(e?.title)}
                 />
               </div>
               <div className="details-wish flex-dir-col gap-2 my-3">
                 <b>{e?.title?.split(" ").slice(0, 2).join(" ")}</b>
                 <span>
-                  Price : <span>${e?.price}</span>
+                  Price : <span>{formatPrice(e?.price)}</span>
                 </span>
                 <button
                   className="btn w-100"
@@ -54,13 +55,13 @@ function Wishlist() {
             className="fs-3  text-center ms-5 flex-dir-col gap-4"
             style={{ height: "500px", color: "var(--main-color) " }}
           >
-            There are no cards
+            Your wishlist is empty
             <Link
               to={"/products"}
               className="fs-3 "
               style={{ color: "var(--main-color) " }}
             >
-              you can show some cards <IoBagAdd />
+              you can browse some products <IoBagAdd />
             </Link>
           </div>
         )}

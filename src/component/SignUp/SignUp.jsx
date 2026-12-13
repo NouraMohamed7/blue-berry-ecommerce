@@ -4,6 +4,7 @@ import { FaUserAlt } from "react-icons/fa";
 import { FaPhone } from "react-icons/fa6";
 import { MdMail } from "react-icons/md";
 import { RiLockPasswordFill } from "react-icons/ri";
+import toast from "react-hot-toast";
 
 function SignUp() {
   return (
@@ -11,7 +12,15 @@ function SignUp() {
       <div className="container my-5">
         <h1 className="title">Registration</h1>
 
-        <form autoComplete="on">
+        <form
+          autoComplete="on"
+          onSubmit={(e) => {
+            e.preventDefault();
+            toast.success(
+              "This is a front-end demo, so no account is created."
+            );
+          }}
+        >
          
           <div className="box flex">
            

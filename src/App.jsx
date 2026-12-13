@@ -12,7 +12,7 @@ import Nested2 from "./component/Arrivals/nestedComponents/Nested2/Nested2";
 import Nested3 from "./component/Arrivals/nestedComponents/Nested3/Nested3";
 import Loading from "./component/loading/Loading";
 import Contact from "./component/Contact/Contact";
-import Arrowup from "./common/Arrowtoup/arrowup";
+import Arrowup from "./common/Arrowtoup/Arrowup";
 import Wishlist from "./component/Wishlist/Wishlist";
 import SignUp from "./component/SignUp/SignUp";
 import LogIn from "./component/LogIn/LogIn";

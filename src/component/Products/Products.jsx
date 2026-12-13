@@ -1,10 +1,8 @@
-/* eslint-disable no-unused-vars */
 import "./Products.css";
 import { FaArrowRight } from "react-icons/fa";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectCreative } from "swiper/modules";
-import { useRef, useEffect, useState, useContext } from "react";
-import { motion, useInView, useAnimation, wrap } from "framer-motion";
+import { useContext } from "react";
 import { LuLayoutGrid } from "react-icons/lu";
 import { FaList } from "react-icons/fa6";
 
@@ -17,7 +15,6 @@ import Product from "../../common/Product/Product";
 import { displayProductContext } from "../../context/DisplayProductsContext";
 import { spacificCategory } from "../../common/ProductJson";
 import { cartContext } from "../../context/CartContext";
-import MyLoader from "../../common/skelton/ProductSkelton";
 
 function Products() {
   const {
@@ -30,25 +27,12 @@ function Products() {
     catName,
   } = useContext(displayProductContext);
 
-
-
-  const { myCartTitles } = useContext(cartContext);
-
+  const { cart } = useContext(cartContext);
 
   const finallyProduct = products.map((pro) => {
-    let obj_with_amount = myCartTitles.find(
-      (el) => Object.keys(el)[0] == pro?.title
-    );
-    if( obj_with_amount){
-      return {...pro , amount:obj_with_amount[pro?.title]}
-    }else{
-      return{...pro ,amount:0}
-    }
-
+    const inCart = cart.find((item) => item.title === pro?.title);
+    return { ...pro, amount: inCart?.amount ?? 0 };
   });
-  
-
-  console.log(finallyProduct)
 
   const filteredArr =
     catName.length === 0
@@ -164,13 +148,9 @@ function Products() {
                 flexDir === "col" ? "change-dir" : ""
               }`}
             >
-              {filteredArr ? (
-                filteredArr.map((ele, index) => (
-                  <Product ele={ele} key={index} />
-                ))
-              ) : (
-                <MyLoader />
-              )}
+              {filteredArr.map((ele, index) => (
+                <Product ele={ele} key={index} />
+              ))}
             </div>
           </div>
         </div>
@@ -180,6 +160,3 @@ function Products() {
 }
 
 export default Products;
-
-
-

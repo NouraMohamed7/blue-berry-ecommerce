@@ -4,7 +4,6 @@ import Explore from '../Explore/Explore';
 import Deal from '../Deal/Deal';
 import Arrivals from '../Arrivals/Arrivals';
 import Vendors from'../Vendors/Vendors';
-import Footer from '../../common/Footer/Footer';
 
 function Home() {
   return (

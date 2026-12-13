@@ -18,7 +18,6 @@ function Categories() {
     ProductsOfCategoryJson,
     ProductaOfCategoryApi,
   } = useContext(displayProductContext);
-    console.log(namesOfCategory)
     const navigate = useNavigate();
     
    const  HandleProductsOfCategoryJson=(index)=>{

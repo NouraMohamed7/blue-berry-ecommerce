@@ -1,5 +1,5 @@
 import "./Deal.css";
-import { useContext, useEffect, useRef } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import SectionHeading from "../../common/section-heading/SectionHeading";
 import Product from "./../../common/Product/Product";
 import testImg from "./../../assets/images/fast-food/one.png";
@@ -10,7 +10,10 @@ import { useNavigate } from "react-router-dom";
 
 function Deal() {
   
-  const deadline = new Date("Dec 31, 2025 23:59:59").getTime();
+  // The banner is a flash sale, so the countdown rolls instead of pointing at a
+  // fixed date that has already passed (it used to be 31 December 2025).
+  const DEAL_LENGTH = 3 * 24 * 60 * 60 * 1000;
+  const [deadline] = useState(() => Date.now() + DEAL_LENGTH);
 
   const refDays = useRef();
   const refHours = useRef();

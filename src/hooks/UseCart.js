@@ -1,37 +1,42 @@
-import React, { useContext } from "react";
+import { useContext } from "react";
 import { cartContext } from "../context/CartContext";
 import { displayProductContext } from "../context/DisplayProductsContext";
 
+// One place for the money rules, so the cart drawer and the cart page always
+// show the same numbers.
+export const DISCOUNT_RATE = 0.03;
+export const DELIVERY_FEE = 10;
+
 function UseCart() {
-    const { myCartTitles, RemoveFromMyCart, HandelChangeAmount } =
-        useContext(cartContext);
-    const { products } = useContext(displayProductContext);
+  const { cart, RemoveFromMyCart, HandelChangeAmount } = useContext(cartContext);
+  const { products } = useContext(displayProductContext);
 
-    const handelShowCart = () => {
-        const allProductCart = myCartTitles.map((el) => {
-            const Pro_founded = products?.find((p) => p.title == Object.keys(el)[0]);
-            return { ...Pro_founded, amount: Object.values(el)[0] };
-        });
-        return allProductCart;
-    };
+  const cart_products = cart.map((entry) => {
+    const product = products?.find((one) => one.title === entry.title);
+    return { ...(product ?? {}), ...entry };
+  });
 
-    const cart_products = handelShowCart();
+  const subTotall = cart_products.reduce(
+    (total, item) =>
+      total + (Number(item.price) || 0) * (Number(item.amount) || 0),
+    0
+  );
 
-    const subTotall = cart_products.reduce((a, b) => {
-        return a + b.price * b.amount;
-    }, 0);
+  const discount = subTotall * DISCOUNT_RATE;
+  const t_after_disc = cart_products.length
+    ? subTotall - discount + DELIVERY_FEE
+    : 0;
 
-    const t_after_disc = subTotall - subTotall * 3 / 100 + 10;
-
-    return {
-        cart_products,
-        RemoveFromMyCart,
-        HandelChangeAmount,
-        products,
-        myCartTitles,
-        subTotall,
-        t_after_disc,
-    };
+  return {
+    cart_products,
+    RemoveFromMyCart,
+    HandelChangeAmount,
+    products,
+    cart,
+    subTotall,
+    discount,
+    t_after_disc,
+  };
 }
 
 export default UseCart;

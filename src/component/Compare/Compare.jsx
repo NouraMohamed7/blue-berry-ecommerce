@@ -5,6 +5,7 @@ import { compareContext } from "../../context/CompareContext";
 import { TiDelete } from "react-icons/ti";
 import { Link } from "react-router-dom";
 import { IoBagAdd } from "react-icons/io5";
+import { formatPrice, formatRating } from "../../utils/price";
 
 function Compare() {
   const { proForComparison, RemoveFromCompare } = useContext(compareContext);
@@ -59,11 +60,13 @@ function Compare() {
                 </div>
                 <div>{e.title?.split(" ").slice(0, 2).join(" ")}</div>
                 <div>{e.category}</div>
-                <div>{e.rating}</div>
+                <div>{formatRating(e.rating)}</div>
                 <div>{e.stock ?? e.count}</div>
-                <div>{e.price}</div>
+                <div>{formatPrice(e.price)}</div>
                 <div>
-                  {e.discountPercentage ? e.discountPercentage : "No discount"}%
+                  {e.discountPercentage
+                    ? `${e.discountPercentage}%`
+                    : "No discount"}
                 </div>
                 <div>
                   {(e.description?.trim()?.length
@@ -89,13 +92,13 @@ function Compare() {
               className="fs-3  text-center ms-5 flex-dir-col gap-4"
               style={{ height: "500px", color: "var(--main-color) " }}
             >
-              There are no cards to compare
+              There are no products to compare
               <Link
                 to={"/products"}
                 className="fs-3 "
                 style={{ color: "var(--main-color) " }}
               >
-                you can get some cards <IoBagAdd />
+                you can get some products <IoBagAdd />
               </Link>
             </div>
 

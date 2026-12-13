@@ -1,6 +1,7 @@
 import { createContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const wishListContext = createContext();
 
 export const WishListContextProvider = ({ children }) => {
@@ -18,19 +19,17 @@ export const WishListContextProvider = ({ children }) => {
   }, []);
 
   const AddToWishlist = (ele) => {
-    const favList = Array.isArray(proFavourite) ? proFavourite : [];
+    if (!ele?.title) return;
 
-    let el = favList.find((p) => p.title === ele.title);
-
-    if (!el) {
-      const updated = [...favList, ele];
-      setProFavourite(updated);
+    setProFavourite((current) => {
+      const list = Array.isArray(current) ? current : [];
+      if (list.some((p) => p.title === ele.title)) return list;
       toast.success(`${ele?.title} added to wishlist page`);
-      localStorage.setItem("wishcart", JSON.stringify(updated));
-    }
+      return [...list, ele];
+    });
   };
 
-  const RemoveFromCompare = (title) => {
+  const RemoveFromWishlist = (title) => {
     const arr = proFavourite.filter((p) => p.title !== title);
     setProFavourite(arr);
   };
@@ -41,7 +40,7 @@ export const WishListContextProvider = ({ children }) => {
 
   return (
     <wishListContext.Provider
-      value={{ proFavourite, AddToWishlist, RemoveFromCompare }}
+      value={{ proFavourite, AddToWishlist, RemoveFromWishlist }}
     >
       {children}
     </wishListContext.Provider>

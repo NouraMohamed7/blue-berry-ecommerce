@@ -1,8 +1,8 @@
 import { FaArrowRight, FaRegStar, FaStar, FaStarHalfAlt } from "react-icons/fa";
 import "./ProductDetails.css";
 import { FaHandPointRight } from "react-icons/fa";
-import React, { useContext, useEffect, useState } from "react";
-import {useNavigate, useParams} from 'react-router-dom';
+import { useContext, useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { displayProductContext } from "../../context/DisplayProductsContext";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
@@ -10,52 +10,106 @@ import "swiper/css";
 import axios from "axios";
 import { cartContext } from "../../context/CartContext";
 import { compareContext } from "../../context/CompareContext";
+import { wishListContext } from "../../context/WishListContext";
+import Loading from "../loading/Loading";
+import { formatPrice } from "../../utils/price";
+
+const STARS = [1, 2, 3, 4, 5];
 
 function ProductDetails() {
+  const navigate = useNavigate();
+  const { products, namesOfCategory, loading } = useContext(displayProductContext);
+  const { AddToMyCart } = useContext(cartContext);
+  const { AddToCompare } = useContext(compareContext);
+  const { AddToWishlist } = useContext(wishListContext);
 
-  let navigate = useNavigate()
-  const { products, namesOfCategory } = useContext(displayProductContext);
-  const {AddToMyCart}=useContext(cartContext)
-  const {AddToCompare}=useContext(compareContext)
-  const[detailsOfPro, setDetailsOfPro]=useState('')
+  const [detailsOfPro, setDetailsOfPro] = useState(null);
   const [mainImage, setMainImage] = useState(null);
+  const [status, setStatus] = useState("loading");
   const { title } = useParams();
 
+  useEffect(() => {
+    if (loading) return undefined;
 
- useEffect(()=>{
- 
-  const getObj = products.find( ele => ele.title ==title )
+    let cancelled = false;
 
-  if(getObj){
-  setDetailsOfPro(getObj)
-  }else{
+    const fromCatalogue = products?.find((item) => item.title === title);
+    if (fromCatalogue) {
+      setDetailsOfPro(fromCatalogue);
+      setMainImage(null);
+      setStatus("found");
+      return () => {
+        cancelled = true;
+      };
+    }
 
-    namesOfCategory.map(async (el) => {
-      let { data } = await axios.get(el.url);
-      let getOtherObj = data.products.find((e) => e.title === title);
-      if (getOtherObj) {
-        setDetailsOfPro(getOtherObj);
+    // Products opened from a category page are not part of the main catalogue,
+    // so look for them in the category endpoints.
+    const findInCategories = async () => {
+      for (const category of namesOfCategory ?? []) {
+        try {
+          const { data } = await axios.get(category.url);
+          const found = data?.products?.find((item) => item.title === title);
+          if (found) {
+            if (!cancelled) {
+              setDetailsOfPro(found);
+              setMainImage(null);
+              setStatus("found");
+            }
+            return;
+          }
+        } catch {
+          // A category endpoint being down should not break this page.
+        }
       }
-    });
+      if (!cancelled) setStatus("missing");
+    };
 
-    
-  setMainImage(null);
+    findInCategories();
+    return () => {
+      cancelled = true;
+    };
+  }, [title, products, namesOfCategory, loading]);
 
-}
- },[title])
+  const changeMainImage = (e) => {
+    setMainImage(e.target.src);
+  };
 
-
-
-
-  const changeMainImage =(e)=>{
-   setMainImage(e.target.src)
-  }
-  const originHaver =(e)=>{
-    let ele = e.target;
+  const originHaver = (e) => {
+    const ele = e.target;
     const p = window.event;
+    if (!p) return;
     ele.style.transformOrigin = `${p.offsetX}px ${p.offsetY}px`;
+  };
+
+  if (loading || status === "loading") {
+    return <Loading status={"componant"} />;
   }
- 
+
+  if (status === "missing") {
+    return (
+      <div className="ProductDetails">
+        <div className="container my-5 text-center flex-dir-col gap-3">
+          <b className="fs-4">We could not find this product</b>
+          <p className="m-0">
+            It may have been removed from the catalogue.
+          </p>
+          <Link to={"/products"} className="btn btn-outline-dark">
+            Back to all products
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  // Local products rate out of 100, the public demo API rates out of 5.
+  const rawRating = Number(detailsOfPro?.rating) || 0;
+  const rating = rawRating > 5 ? rawRating / 20 : rawRating;
+  const fullStars = Math.floor(rating);
+  const hasHalfStar = rating - fullStars >= 0.5;
+  const description =
+    detailsOfPro?.description ?? detailsOfPro?.discription ?? "";
+
   return (
     <div className="ProductDetails ">
       <div className="pageHeading py-3 w-100 mb-5">
@@ -63,7 +117,6 @@ function ProductDetails() {
           <b className="fs-5">Details Page</b>
           <div className="flex gap-3">
             <span>Home</span> <FaArrowRight />
-           
             <span>details</span>
           </div>
         </div>
@@ -77,7 +130,7 @@ function ProductDetails() {
                   src={
                     mainImage ?? (detailsOfPro?.img || detailsOfPro?.thumbnail)
                   }
-                  alt=""
+                  alt={detailsOfPro?.title}
                   className="w-100 h-100"
                 />
               </div>
@@ -91,8 +144,8 @@ function ProductDetails() {
                 loop={true}
               >
                 {detailsOfPro?.images?.map((e, index) => (
-                  <SwiperSlide>
-                    <div key={index} style={{ cursor: "pointer" }}>
+                  <SwiperSlide key={index}>
+                    <div style={{ cursor: "pointer" }}>
                       <img
                         src={e}
                         alt=""
@@ -117,35 +170,36 @@ function ProductDetails() {
               </div>
               <div className="theRate w-100 flex justify-content-start  gap-4">
                 <div className="stars flex gap-1 m-0 ">
-                  <FaStar />
-                  <FaStar />
-                  <FaStar />
-                  <FaStarHalfAlt />
-                  <FaRegStar />
+                  {STARS.map((star) =>
+                    star <= fullStars ? (
+                      <FaStar key={star} />
+                    ) : star === fullStars + 1 && hasHalfStar ? (
+                      <FaStarHalfAlt key={star} />
+                    ) : (
+                      <FaRegStar key={star} />
+                    )
+                  )}
                 </div>
-                <span>48 Rating</span>
+                <span>{rating.toFixed(1)} / 5</span>
               </div>
               <div className="theDiscription w-100">
-                <p className="m-0">
-                  More room to move. With 80GB or 160GB of storage and up to 40
-                  hours of battery life, the new iPod classic lets you enjoy up
-                  to 40,000 songs or up to 200 hours of video or any combination
-                  wherever you go. Cover Flow. Browse through your music
-                  collection by flipping..
-                </p>
+                <p className="m-0">{description}</p>
               </div>
-              <div className="thePrice w-100 ">${detailsOfPro?.price}</div>
+              <div className="thePrice w-100 ">{formatPrice(detailsOfPro?.price)}</div>
               <div className="theCompare w-100">
                 <button
                   className="btn btn-success"
-                  onClick={() => AddToCompare(detailsOfPro?.title)}
+                  onClick={() => AddToCompare(detailsOfPro)}
                 >
                   Compare
                 </button>{" "}
                 -{" "}
                 <button
                   className="btn btn-danger"
-                  onClick={() => navigate(`/wishlist`)}
+                  onClick={() => {
+                    AddToWishlist(detailsOfPro);
+                    navigate("/wishlist");
+                  }}
                 >
                   Wishlist
                 </button>
@@ -154,7 +208,7 @@ function ProductDetails() {
               <div className="theAddition w-100">
                 <button
                   className="btn btn-primary w-50"
-                  onClick={() => AddToMyCart(detailsOfPro?.title)}
+                  onClick={() => AddToMyCart(detailsOfPro)}
                 >
                   Add To Cart
                 </button>

@@ -27,7 +27,7 @@ function Tools() {
 
       <div
         className="offcanvas offcanvas-end"
-        tabindex="-1"
+        tabIndex={-1}
         id="offcanvasExample"
         aria-labelledby="offcanvasExampleLabel"
       >

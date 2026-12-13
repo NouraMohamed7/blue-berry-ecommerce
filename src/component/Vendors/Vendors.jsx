@@ -18,7 +18,6 @@ function Vendors() {
 
   function hundleImge(x) {
     setChangImg(x);
-    console.log(x);
   }
 
   return (

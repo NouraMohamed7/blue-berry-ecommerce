@@ -6,7 +6,6 @@ import shap3 from "../../assets/images/svg/3.svg";
 import shap4 from "../../assets/images/svg/4.svg";
 import{Swiper , SwiperSlide} from 'swiper/react'
 import { Autoplay, EffectCreative } from "swiper/modules";
-// eslint-disable-next-line no-unused-vars
 import {motion ,useInView ,useAnimation} from "framer-motion"
 import { useEffect, useRef } from "react";
 

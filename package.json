@@ -1,13 +1,15 @@
 {
   "name": "blue-berry-ecommerce",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
+  "description": "BlueBerry - grocery and food online store front end built with React and Vite",
   "homepage": "https://NouraMohamed7.github.io/blue-berry-ecommerce",
-
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
   },
@@ -15,10 +17,8 @@
     "axios": "^1.9.0",
     "bootstrap": "^5.3.6",
     "framer-motion": "^12.10.1",
-    "generate-react-cli": "^8.4.9",
     "lottie-react": "^2.4.1",
     "react": "^19.1.0",
-    "react-content-loader": "^7.0.2",
     "react-dom": "^19.1.0",
     "react-hot-toast": "^2.5.2",
     "react-icons": "^5.5.0",
@@ -28,12 +28,12 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.25.0",
-    "@types/react": "^19.1.2",
-    "@types/react-dom": "^19.1.2",
     "@vitejs/plugin-react": "^4.4.1",
     "eslint": "^9.25.0",
+    "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.19",
+    "generate-react-cli": "^8.4.9",
     "gh-pages": "^6.3.0",
     "globals": "^16.0.0",
     "vite": "^6.3.5"

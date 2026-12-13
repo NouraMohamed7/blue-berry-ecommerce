@@ -9,7 +9,7 @@ function Arrivals() {
         <SectionHeading
           title="New"
           mainTitle="Arrivals"
-          decription="Shop online for new arrivals and get free shipping!"
+          description="Shop online for new arrivals and get free shipping!"
         >
           <div className="nested-links shadow rounded p-2 ">
             <NavLink to={""} end>

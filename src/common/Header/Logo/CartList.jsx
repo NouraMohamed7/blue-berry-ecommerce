@@ -1,7 +1,8 @@
 import React from "react";
 import "./Cartlist.css";
 import { IoBagAdd, IoLockClosedSharp } from "react-icons/io5";
-import UseCart from "../../../hooks/UseCart"; 
+import UseCart, { DISCOUNT_RATE, DELIVERY_FEE } from "../../../hooks/UseCart";
+import { formatPrice } from "../../../utils/price";
 import { Link } from "react-router-dom";
 
 
@@ -12,6 +13,7 @@ function CartList({ showCart, handelShowCart }) {
     RemoveFromMyCart,
     HandelChangeAmount,
     subTotall,
+    discount,
     t_after_disc,
   } = UseCart();
 
@@ -28,13 +30,13 @@ function CartList({ showCart, handelShowCart }) {
                   className="fs-4 text-center flex-dir-col gap-4"
                   style={{ height: "300px", color: "var(--main-color) " }}
                 >
-                  There are no cards
+                  Your cart is empty
                   <Link
                     to={"/products"}
                     className="fs-4 "
                     style={{ color: "var(--main-color) " }}
                   >
-                    you can get some cards <IoBagAdd />
+                    you can get some products <IoBagAdd />
                   </Link>
                 </div>
               ) : (
@@ -57,7 +59,7 @@ function CartList({ showCart, handelShowCart }) {
                       <div>
                         <b>{product?.title}</b>
                         <p className="m-0">
-                          Price: <span>${product?.price?.toFixed(2)}</span>
+                          Price: <span>{formatPrice(product?.price)}</span>
                         </p>
                       </div>
 
@@ -91,15 +93,17 @@ function CartList({ showCart, handelShowCart }) {
                   <div className="total p-2">
                     <div className="d-flex justify-content-between px-2 small">
                       <p className="m-0">Subtotal:</p>
-                      <span>{subTotall.toFixed(2)} EGP</span>
+                      <span>{formatPrice(subTotall)}</span>
                     </div>
                     <div className="d-flex justify-content-between px-2 mt-2 small">
-                      <p className="m-0">Discount (3%) + Delivery:</p>
-                      <span>{(subTotall - t_after_disc).toFixed(2)} EGP</span>
+                      <p className="m-0">
+                        Discount ({Math.round(DISCOUNT_RATE * 100)}%) + Delivery:
+                      </p>
+                      <span>{formatPrice(discount + DELIVERY_FEE)}</span>
                     </div>
                     <div className="d-flex justify-content-between px-2 mt-2 fw-bold">
                       <p className="m-0">Total:</p>
-                      <span>{t_after_disc.toFixed(2)} EGP</span>
+                      <span>{formatPrice(t_after_disc)}</span>
                     </div>
                   </div>
                 </>

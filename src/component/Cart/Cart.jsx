@@ -4,7 +4,8 @@ import "./Cart.css";
 import { IoBagAdd } from "react-icons/io5";
 import { Link } from "react-router-dom";
 import { MdDeleteForever } from "react-icons/md";
-import UseCart from "../../hooks/UseCart";
+import UseCart, { DISCOUNT_RATE, DELIVERY_FEE } from "../../hooks/UseCart";
+import { formatPrice } from "../../utils/price";
 
 
 function Cart() {
@@ -12,7 +13,6 @@ function Cart() {
      cart_products,
      RemoveFromMyCart,
      HandelChangeAmount,
-     myCartTitles,
      subTotall,
      t_after_disc,
    } = UseCart();
@@ -40,15 +40,15 @@ function Cart() {
               <h5>Order Summary</h5>
               <div className="summary-line">
                 <span>Subtotal:</span>
-                <span>${subTotall}</span>
+                <span>{formatPrice(subTotall)}</span>
               </div>
               <div className="summary-line">
                 <span>Discount:</span>
-                <span>5%</span>
+                <span>{Math.round(DISCOUNT_RATE * 100)}%</span>
               </div>
               <div className="summary-line">
                 <span>Delivery:</span>
-                <span>$10</span>
+                <span>{formatPrice(DELIVERY_FEE)}</span>
               </div>
               <div className="summary-line coupon">
                 <span>Coupon:</span>
@@ -56,7 +56,7 @@ function Cart() {
               </div>
               <div className="summary-total">
                 <b>Total:</b>
-                <b>${t_after_disc.toFixed(2)}</b>
+                <b>{formatPrice(t_after_disc)}</b>
               </div>
             </div>
           </div>
@@ -70,9 +70,11 @@ function Cart() {
                 <span>Total</span>
               </div>
 
-              {myCartTitles.length ? (
+              {cart_products.length ? (
                 cart_products.map((e, index) => {
-                  let option = Array(e?.count ?? e?.stock)
+                  let option = Array(
+                    Math.min(Math.max(Number(e?.stock ?? 10), 1), 99)
+                  )
                     .fill(0)
                     .map((_, i) => {
                       let index = i + 1;
@@ -89,7 +91,7 @@ function Cart() {
                         <b>{e?.title}</b>
                       </div>
 
-                      <span>${e?.price}</span>
+                      <span>{formatPrice(e?.price)}</span>
                       <div>
                         <select
                           className="form-select py-1"
@@ -102,7 +104,7 @@ function Cart() {
                         </select>
                       </div>
                       <span className="flex w-100 justify-content-between">
-                        ${e?.price * e?.amount}
+                        {formatPrice((Number(e?.price) || 0) * (Number(e?.amount) || 0))}
                         <span
                           className="fs-5"
                           style={{ cursor: "pointer" }}
@@ -119,13 +121,13 @@ function Cart() {
                   className="fs-3  text-center flex-dir-col gap-4"
                   style={{ height: "500px", color: "var(--main-color) " }}
                 >
-                  There are no cards
+                  Your cart is empty
                   <Link
                     to={"/products"}
                     className="fs-3 "
                     style={{ color: "var(--main-color) " }}
                   >
-                    you can get some cards <IoBagAdd />
+                    you can get some products <IoBagAdd />
                   </Link>
                 </div>
               )}

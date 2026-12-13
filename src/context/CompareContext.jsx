@@ -7,12 +7,15 @@ export const CompareContextProvider = ({ children }) => {
 
 const [proForComparison , setProForComparison ]=useState([])
 
-  const AddToCompare=(ele)=>{
-   const el = proForComparison.find(p => p.title===ele.title)
-   if(!el){
-    setProForComparison([...proForComparison,ele])
-    toast.success(` ${ele?.title} add to compare page`);
-  }}
+  const AddToCompare = (ele) => {
+    if (!ele?.title) return;
+
+    setProForComparison((current) => {
+      if (current.some((p) => p.title === ele.title)) return current;
+      toast.success(` ${ele.title} add to compare page`);
+      return [...current, ele];
+    });
+  };
 
 
 

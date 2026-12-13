@@ -182,14 +182,11 @@ function Footer() {
         className="text-center p-4 m-0"
         style={{ backgroundColor: "rgba(0, 0, 0, 0.05)" }}
       >
-        © 2025 Copyright :
-        <a
-          className="text-reset  ms-3 fw-bold  text-decoration-none"
-          href="https://mdbootstrap.com/"
-        >
+        © {new Date().getFullYear()} Copyright :
+        <span className=" ms-3 fw-bold">
           {" "}
           (Bravo Company) all rights reserved.
-        </a>
+        </span>
       </div>
     </footer>
   );

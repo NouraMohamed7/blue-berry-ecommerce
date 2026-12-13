@@ -7,7 +7,6 @@ import { Link } from "react-router-dom";
 import { HiArrowUturnRight } from "react-icons/hi2";
 
 function Loading({ status }) {
-  console.log(true)
   return (
     <div className="w-100  flex " style={{ height: "100vh" }}>
       {status === "app" ? (

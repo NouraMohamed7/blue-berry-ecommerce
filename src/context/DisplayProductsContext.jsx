@@ -1,119 +1,111 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createContext } from "react";
 import axios from "axios";
-import { allProducts ,spacificCategory } from "../common/ProductJson";
+import { allProducts, spacificCategory } from "../common/ProductJson";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const displayProductContext = createContext();
 
+const PRODUCTS_URL = "https://dummyjson.com/products";
+const CATEGORIES_URL = "https://dummyjson.com/products/categories";
+
 export const DisplayProductContextProvider = ({ children }) => {
-
-
-  let url = "https://dummyjson.com/products";
-  let catUrl = "https://dummyjson.com/products/categories";
-
   const [products, setProducts] = useState([]);
   const [flexDir, setFlexDir] = useState("row");
   const [sort, setSort] = useState("Default");
   const [catName, setCatName] = useState([]);
   const [namesOfCategory, setNamesOfCategory] = useState([]);
   const [proOfCategory, setProOfCategory] = useState([]);
-  
+  const [loading, setLoading] = useState(true);
 
+  // The unsorted list, so choosing "Default" again does not need a new request.
+  const defaultProducts = useRef(allProducts);
 
   const allData = async () => {
-    let { data } = await axios.get(url);
-    setProducts(allProducts.concat(data.products));
-  
+    try {
+      const { data } = await axios.get(PRODUCTS_URL);
+      const merged = allProducts.concat(data?.products ?? []);
+      defaultProducts.current = merged;
+      setProducts(merged);
+    } catch {
+      // The 24 products that ship with the app still work when the public
+      // demo API is unreachable.
+      defaultProducts.current = allProducts;
+      setProducts(allProducts);
+    }
   };
 
-  const NamesOfCategoryApi = async() => {
-  let { data } = await axios.get(catUrl);
-  setNamesOfCategory(data);
-};
+  const NamesOfCategoryApi = async () => {
+    try {
+      const { data } = await axios.get(CATEGORIES_URL);
+      setNamesOfCategory(Array.isArray(data) ? data : []);
+    } catch {
+      setNamesOfCategory([]);
+    }
+  };
 
-const ProductaOfCategoryApi = async (Api) => {
-  let{data} = await axios.get(Api)
-  setProOfCategory(data.products);
+  const ProductaOfCategoryApi = async (Api) => {
+    try {
+      const { data } = await axios.get(Api);
+      setProOfCategory(data?.products ?? []);
+    } catch {
+      setProOfCategory([]);
+    }
+  };
 
-};
-
-const ProductsOfCategoryJson = (index) => {
-  let proJson = spacificCategory[index].products;
-  setProOfCategory(proJson) 
-};
-
-
-
-
+  const ProductsOfCategoryJson = (index) => {
+    setProOfCategory(spacificCategory[index]?.products ?? []);
+  };
 
   const handleDirection = (dir) => {
     setFlexDir(dir);
   };
 
-  const handelSortingData =(e)=>{
+  const handelSortingData = (e) => {
     const val = e.target.value;
+    const byTitle = (a, b) => (a?.title ?? "").localeCompare(b?.title ?? "");
 
-  switch (val) {
-    case "Name(A-Z)":
-      products.sort((pro) => (pro.title > pro.title ? 1 : -1));
-      setProducts([...products]);
-      setSort("Name(A-Z)");
-      break;
+    switch (val) {
+      case "Name(A-Z)":
+        setProducts([...products].sort(byTitle));
+        break;
 
-    case "Name(Z-A)":
+      case "Name(Z-A)":
+        setProducts([...products].sort((a, b) => byTitle(b, a)));
+        break;
 
-      products.sort((pro) => (pro.title < pro.title ? 1 : -1));
-      setProducts([...products]);
-      setSort('Name(Z-A)');
-      break;
+      case "price(Heigh-Low)":
+        setProducts(
+          [...products].sort((a, b) => Number(b?.price) - Number(a?.price))
+        );
+        break;
 
-    case "price(Heigh-Low)":
-      products.sort((a,b) => b.price-a.price );
-      setProducts([...products]);
-      setSort("price(Heigh-Low)");
-      
-      break;
-    case"price(Low-Heigh)":
-      products.sort((a,b) => a.price - b.price );
-      setProducts([...products]);
-      setSort("price(Low-Heigh)");
-      break;
-     default:
-      allData(products);
-      setSort("Default");
-  }
+      case "price(Low-Heigh)":
+        setProducts(
+          [...products].sort((a, b) => Number(a?.price) - Number(b?.price))
+        );
+        break;
 
-  }
+      default:
+        setProducts(defaultProducts.current);
+    }
 
-  const handelCategoryName =(e)=>{
+    setSort(val);
+  };
+
+  const handelCategoryName = (e) => {
     const { value, checked } = e.target;
 
-     if(checked){
-      setCatName([...catName,value])
-
-     }else{
-
-      let newarr=catName.filter((cat)=>cat!==value)
-      setCatName(newarr)
-      
-     }
-     console.log(catName);
-  
-  }
-
-
-
-
-
+    setCatName((current) =>
+      checked ? [...current, value] : current.filter((cat) => cat !== value)
+    );
+  };
 
   useEffect(() => {
-    allData();
-    NamesOfCategoryApi();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    Promise.all([allData(), NamesOfCategoryApi()]).finally(() =>
+      setLoading(false)
+    );
   }, []);
-
-
 
   return (
     <displayProductContext.Provider
@@ -129,6 +121,7 @@ const ProductsOfCategoryJson = (index) => {
         ProductaOfCategoryApi,
         ProductsOfCategoryJson,
         proOfCategory,
+        loading,
       }}
     >
       {children}

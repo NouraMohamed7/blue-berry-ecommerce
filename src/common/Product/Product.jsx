@@ -1,12 +1,14 @@
-import React from "react";
 import { FaStar, FaStarHalfAlt, FaRegStar } from "react-icons/fa";
-import { motion } from "framer-motion"; 
+import { motion } from "framer-motion";
 import "./Product.css";
 import Process from "./Process";
 import "./../../component/Products/Products.css";
+import { formatPrice } from "../../utils/price";
 
 function Product({ ele, is_found_cat }) {
-  const max = (ele?.count || ele?.stock || 0) - ele?.amount || 0;
+  const available = Number(ele?.count ?? ele?.stock ?? 0);
+  const inCart = Number(ele?.amount ?? 0);
+  const remaining = Math.max(available - inCart, 0);
 
   return (
     <motion.div
@@ -22,7 +24,7 @@ function Product({ ele, is_found_cat }) {
           alt={ele?.title}
           className="product-image"
         />
-        {!is_found_cat && <Process ele={ele} max={max} />}
+        {!is_found_cat && <Process ele={ele} max={remaining} />}
       </div>
 
       <div className="container-card-details flex-dir-col px-2">
@@ -38,11 +40,11 @@ function Product({ ele, is_found_cat }) {
         </div>
         <b>{ele?.title?.split(" ").slice(0, 2).join(" ")}</b>
         <div className="flex justify-content-between w-100 text-center">
-          <p className="m-0">You Can Add {ele?.count || ele?.stock}</p>
-          <span className="m-0">({max}) left</span>
+          <p className="m-0">You Can Add {available}</p>
+          <span className="m-0">({remaining}) left</span>
         </div>
         <p>
-          Price : <span> ${ele?.price} </span>
+          Price : <span> {formatPrice(ele?.price)} </span>
         </p>
       </div>
     </motion.div>

@@ -4,8 +4,7 @@ import { FaSearch } from "react-icons/fa";
 import { FaChevronUp } from "react-icons/fa";
 import { useContext, useRef, useState } from "react";
 import FramerMotionStagger from "../../../hooks/FramerMotionStagger";
-// eslint-disable-next-line no-unused-vars
-import { color, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { AiOutlineShoppingCart } from "react-icons/ai";
 import { LuUserRound } from "react-icons/lu";
 import { FaRegStar } from "react-icons/fa";
